@@ -4,12 +4,21 @@ using Microsoft.AspNetCore.Authentication.BearerToken;
 
 namespace Queasy.IntegrationTests.Infrastructure;
 
+/// <summary>A registered, logged-in host: an HTTP client that sends the bearer token, and the token itself.</summary>
+internal sealed record HostSession(HttpClient Http, string AccessToken) : IDisposable
+{
+    public void Dispose() => Http.Dispose();
+}
+
 internal static class HostClient
 {
     public const string Password = "Correct-Horse-9";
 
-    /// <summary>Registers a fresh host account and returns a client that sends its bearer token.</summary>
-    public static async Task<HttpClient> CreateAsync(QueasyApiFactory factory)
+    public static async Task<HttpClient> CreateAsync(QueasyApiFactory factory) =>
+        (await CreateSessionAsync(factory)).Http;
+
+    /// <summary>Registers a fresh host account and logs it in.</summary>
+    public static async Task<HostSession> CreateSessionAsync(QueasyApiFactory factory)
     {
         var client = factory.CreateClient();
         var email = $"host-{Guid.NewGuid():N}@queasy.test";
@@ -20,9 +29,9 @@ internal static class HostClient
 
         var login = await client.PostAsJsonAsync("/api/auth/login", new { email, password = Password }, ct);
         login.EnsureSuccessStatusCode();
-        var token = await login.Content.ReadFromJsonAsync<AccessTokenResponse>(ct);
+        var token = (await login.Content.ReadFromJsonAsync<AccessTokenResponse>(ct))!.AccessToken;
 
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token!.AccessToken);
-        return client;
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return new HostSession(client, token);
     }
 }
