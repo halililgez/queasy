@@ -21,7 +21,7 @@ public class AuthTests(QueasyApiFactory factory)
     [Fact]
     public async Task Quiz_endpoints_reject_anonymous_requests()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
 
         var response = await client.GetAsync("/api/quizzes", Ct);
 
@@ -31,7 +31,7 @@ public class AuthTests(QueasyApiFactory factory)
     [Fact]
     public async Task Login_with_a_wrong_password_fails()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
         var email = $"host-{Guid.NewGuid():N}@queasy.test";
         await client.PostAsJsonAsync("/api/auth/register", new { email, password = HostClient.Password }, Ct);
 
@@ -43,7 +43,7 @@ public class AuthTests(QueasyApiFactory factory)
     [Fact]
     public async Task Weak_password_is_rejected_at_registration()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
 
         var response = await client.PostAsJsonAsync(
             "/api/auth/register", new { email = $"host-{Guid.NewGuid():N}@queasy.test", password = "short" }, Ct);

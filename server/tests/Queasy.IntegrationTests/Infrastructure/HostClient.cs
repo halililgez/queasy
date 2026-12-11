@@ -20,7 +20,7 @@ internal static class HostClient
     /// <summary>Registers a fresh host account and logs it in.</summary>
     public static async Task<HostSession> CreateSessionAsync(QueasyApiFactory factory)
     {
-        var client = factory.CreateClient();
+        var client = factory.CreateApiClient();
         var email = $"host-{Guid.NewGuid():N}@queasy.test";
         var ct = TestContext.Current.CancellationToken;
 

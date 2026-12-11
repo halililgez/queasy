@@ -42,6 +42,13 @@ public sealed class QueasyApiFactory : WebApplicationFactory<Program>, IAsyncLif
         await _postgres.DisposeAsync();
     }
 
+    /// <summary>
+    /// An HTTP client for the test server. Used instead of <c>CreateClient()</c>, which records each
+    /// client in a list that is not thread-safe and breaks when parallel tests create clients at once.
+    /// The caller disposes the client.
+    /// </summary>
+    public HttpClient CreateApiClient() => Server.CreateClient();
+
     /// <summary>A SignalR connection to <paramref name="hubPath"/> over a real WebSocket on the test server.</summary>
     public HubConnection CreateHubConnection(string hubPath, string? accessToken = null) =>
         new HubConnectionBuilder()
