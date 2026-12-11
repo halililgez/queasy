@@ -1,8 +1,13 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Queasy.Api.Endpoints;
+using Queasy.Api.Hubs;
 using Queasy.Api.OpenApi;
 using Queasy.Application;
+using Queasy.Application.Games;
 using Queasy.Infrastructure;
 using Queasy.Infrastructure.Identity;
 using Queasy.Infrastructure.Persistence;
@@ -43,6 +48,26 @@ try
     builder.Services.AddIdentityApiEndpoints<HostUser>()
         .AddEntityFrameworkStores<QueasyDbContext>();
 
+    // Browsers cannot set headers on WebSocket requests, so hub clients send the token in the query string.
+    builder.Services.Configure<BearerTokenOptions>(IdentityConstants.BearerScheme, options =>
+    {
+        options.Events.OnMessageReceived = context =>
+        {
+            var token = context.Request.Query["access_token"];
+            if (!string.IsNullOrEmpty(token) && context.Request.Path.StartsWithSegments("/hubs"))
+            {
+                context.Token = token;
+            }
+
+            return Task.CompletedTask;
+        };
+    });
+
+    builder.Services.AddSignalR()
+        .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    builder.Services.AddSingleton<IGameClients, SignalRGameClients>();
+    builder.Services.Configure<GameOptions>(builder.Configuration.GetSection(GameOptions.SectionName));
+
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure();
 
@@ -69,6 +94,14 @@ try
 
     app.MapGroup("/api/auth").WithTags("Auth").MapIdentityApi<HostUser>();
     app.MapQuizEndpoints();
+    app.MapGameEndpoints();
+    // Names the bearer scheme: Identity's default scheme only picks bearer when an Authorization
+    // header is present, and WebSocket clients send the token in the query string instead.
+    app.MapHub<HostHub>("/hubs/host")
+        .RequireAuthorization(policy => policy
+            .AddAuthenticationSchemes(IdentityConstants.BearerScheme)
+            .RequireAuthenticatedUser());
+    app.MapHub<PlayerHub>("/hubs/player");
     app.MapHealthChecks("/health");
 
     await app.RunAsync();

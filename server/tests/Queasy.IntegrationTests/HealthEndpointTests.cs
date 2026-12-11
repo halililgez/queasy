@@ -8,7 +8,7 @@ public class HealthEndpointTests(QueasyApiFactory factory)
     [Fact]
     public async Task Health_endpoint_reports_healthy()
     {
-        using var client = factory.CreateClient();
+        using var client = factory.CreateApiClient();
 
         var response = await client.GetAsync("/health", TestContext.Current.CancellationToken);
 
