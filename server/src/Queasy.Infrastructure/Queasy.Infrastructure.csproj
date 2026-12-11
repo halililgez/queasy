@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Queasy.Application\Queasy.Application.csproj" />
+  </ItemGroup>
+</Project>

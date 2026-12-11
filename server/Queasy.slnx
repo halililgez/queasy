@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Queasy.Api/Queasy.Api.csproj" />
+    <Project Path="src/Queasy.Application/Queasy.Application.csproj" />
+    <Project Path="src/Queasy.Domain/Queasy.Domain.csproj" />
+    <Project Path="src/Queasy.Infrastructure/Queasy.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Queasy.Domain.Tests/Queasy.Domain.Tests.csproj" />
+    <Project Path="tests/Queasy.IntegrationTests/Queasy.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
