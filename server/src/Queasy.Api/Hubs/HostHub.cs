@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Queasy.Api.Http;
 using Queasy.Application.Games;
@@ -6,7 +5,7 @@ using Queasy.Application.Games;
 namespace Queasy.Api.Hubs;
 
 /// <summary>The host screen's connection. Thin by design: every call goes straight to <see cref="GameService"/>.</summary>
-[Authorize]
+/// <remarks>Requires a logged-in host; see where the hub is mapped.</remarks>
 public sealed class HostHub(GameService games) : Hub<IHostClient>
 {
     private const string RoomKey = "room";

@@ -95,7 +95,12 @@ try
     app.MapGroup("/api/auth").WithTags("Auth").MapIdentityApi<HostUser>();
     app.MapQuizEndpoints();
     app.MapGameEndpoints();
-    app.MapHub<HostHub>("/hubs/host");
+    // Names the bearer scheme: Identity's default scheme only picks bearer when an Authorization
+    // header is present, and WebSocket clients send the token in the query string instead.
+    app.MapHub<HostHub>("/hubs/host")
+        .RequireAuthorization(policy => policy
+            .AddAuthenticationSchemes(IdentityConstants.BearerScheme)
+            .RequireAuthenticatedUser());
     app.MapHub<PlayerHub>("/hubs/player");
     app.MapHealthChecks("/health");
 
