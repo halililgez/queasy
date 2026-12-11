@@ -243,6 +243,38 @@ namespace Queasy.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("Queasy.Infrastructure.Persistence.GameRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("HostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("PlayerCount")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("QuizId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("QuizTitle")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HostId", "FinishedAt");
+
+                    b.ToTable("Games", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -332,6 +364,74 @@ namespace Queasy.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("Queasy.Infrastructure.Persistence.GameRecord", b =>
+                {
+                    b.HasOne("Queasy.Infrastructure.Identity.HostUser", null)
+                        .WithMany()
+                        .HasForeignKey("HostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("Queasy.Infrastructure.Persistence.GameRecordQuestion", "Questions", b1 =>
+                        {
+                            b1.Property<Guid>("GameRecordId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<int>("CorrectOptionIndex");
+
+                            b1.PrimitiveCollection<string>("Distribution")
+                                .IsRequired();
+
+                            b1.Property<string>("Text")
+                                .IsRequired();
+
+                            b1.HasKey("GameRecordId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Games");
+
+                            b1
+                                .ToJson("Questions")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GameRecordId");
+                        });
+
+                    b.OwnsMany("Queasy.Infrastructure.Persistence.GameRecordStanding", "Standings", b1 =>
+                        {
+                            b1.Property<Guid>("GameRecordId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Nickname")
+                                .IsRequired();
+
+                            b1.Property<Guid>("PlayerId");
+
+                            b1.Property<int>("Rank");
+
+                            b1.Property<int>("Score");
+
+                            b1.HasKey("GameRecordId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Games");
+
+                            b1
+                                .ToJson("Standings")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("GameRecordId");
+                        });
+
+                    b.Navigation("Questions");
+
+                    b.Navigation("Standings");
                 });
 #pragma warning restore 612, 618
         }

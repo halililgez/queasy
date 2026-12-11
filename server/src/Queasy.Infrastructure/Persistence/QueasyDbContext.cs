@@ -11,6 +11,8 @@ public sealed class QueasyDbContext(DbContextOptions<QueasyDbContext> options)
 {
     public DbSet<Quiz> Quizzes => Set<Quiz>();
 
+    internal DbSet<GameRecord> Games => Set<GameRecord>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
