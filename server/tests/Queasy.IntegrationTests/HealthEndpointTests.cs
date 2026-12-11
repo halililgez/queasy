@@ -1,10 +1,9 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
+using Queasy.IntegrationTests.Infrastructure;
 
 namespace Queasy.IntegrationTests;
 
-public class HealthEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class HealthEndpointTests(QueasyApiFactory factory)
 {
     [Fact]
     public async Task Health_endpoint_reports_healthy()
