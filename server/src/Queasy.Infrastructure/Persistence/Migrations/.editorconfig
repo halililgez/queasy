@@ -1,0 +1,5 @@
+# EF Core migrations are generated; do not hold them to our style rules.
+# Kept next to them (not only in the repository root) so Docker builds of server/ see it too.
+[*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
