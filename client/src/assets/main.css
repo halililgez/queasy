@@ -1,1 +1,43 @@
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* The stage: host projector screen and player phones. */
+  --color-ink: #1b1f3b;
+  --color-ink-soft: #2a2f55;
+  --color-ink-line: #3b4170;
+  /* Host's own pages. */
+  --color-paper: #f6f7fb;
+
+  /* Answer options keep their colour everywhere they appear: tiles, bars, legends. */
+  --color-opt-a: #ff5d73;
+  --color-opt-b: #2ec4b6;
+  --color-opt-c: #ffb627;
+  --color-opt-d: #8c9bff;
+
+  --color-right: #3ddc97;
+  --color-wrong: #ff5d73;
+}
+
+@layer base {
+  html {
+    font-optical-sizing: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-opt-c);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

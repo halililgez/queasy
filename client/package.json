@@ -19,6 +19,7 @@
     "format:check": "prettier --check --experimental-cli src/"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@microsoft/signalr": "^11.0.0",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
