@@ -16,3 +16,8 @@ dotnet_sort_system_directives_first = true
 
 [*.{csproj,props,targets,slnx}]
 indent_size = 2
+
+# EF Core migrations are generated; do not hold them to our style rules.
+[server/src/Queasy.Infrastructure/Persistence/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none
