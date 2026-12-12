@@ -36,7 +36,7 @@ locks, and end-to-end tests that drive real SignalR clients.
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph Browser
         Host["Host stage<br/>(Vue)"]
         Player["Player phone<br/>(Vue)"]
