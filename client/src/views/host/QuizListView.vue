@@ -69,9 +69,15 @@ onMounted(load)
 
     <p v-if="!quizzes && !error" class="text-ink/60">{{ t('common.loading') }}</p>
 
-    <p v-else-if="quizzes?.length === 0" class="max-w-md text-lg text-ink/70">
-      {{ t('host.quizzes.empty') }}
-    </p>
+    <div v-else-if="quizzes?.length === 0" class="flex max-w-md flex-col items-start gap-5">
+      <p class="text-lg text-ink/70">{{ t('host.quizzes.empty') }}</p>
+      <RouterLink
+        :to="{ name: 'quiz-new' }"
+        class="rounded-xl bg-opt-b px-5 py-3 font-bold text-ink"
+      >
+        {{ t('host.quizzes.createFirst') }}
+      </RouterLink>
+    </div>
 
     <ul v-else-if="quizzes" class="flex flex-col divide-y divide-ink/10 border-y border-ink/10">
       <li
