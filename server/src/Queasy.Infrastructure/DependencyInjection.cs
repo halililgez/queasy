@@ -31,6 +31,7 @@ public static class DependencyInjection
 
         services.AddScoped<IQuizRepository, QuizRepository>();
         services.AddSingleton<IGameStore, InMemoryGameStore>();
+        services.AddHostedService<ExpiredRoomCleanup>();
         services.AddSingleton<IGameHistory, GameHistory>();
 
         return services;

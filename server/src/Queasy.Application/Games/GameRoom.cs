@@ -37,6 +37,8 @@ public sealed partial class GameRoom : IAsyncDisposable
     private string? _hostConnectionId;
     private long _hostDisconnection;
     private DateTimeOffset _startedAt;
+    private DateTimeOffset _lastActivityAt;
+    private DateTimeOffset? _endedAt;
 
     public GameRoom(
         RoomCode code,
@@ -59,6 +61,7 @@ public sealed partial class GameRoom : IAsyncDisposable
         _clock = clock;
         _options = options;
         _logger = logger;
+        _lastActivityAt = clock.GetUtcNow();
 
         _loop = Task.Run(ProcessAsync);
     }
@@ -269,6 +272,32 @@ public sealed partial class GameRoom : IAsyncDisposable
 
             return cancelled;
         });
+
+    // ---- Housekeeping -------------------------------------------------------------------
+
+    /// <summary>
+    /// Says whether this room can be removed: it ended longer ago than the retention period, or
+    /// nothing has happened in it for longer than the idle timeout. An idle game is cancelled first,
+    /// so everyone still looking at it is told why it went away.
+    /// </summary>
+    public Task<bool> TryExpireAsync() =>
+        EnqueueAsync(async () =>
+        {
+            if (_endedAt is { } endedAt)
+            {
+                return Now - endedAt >= _options.FinishedRoomRetention;
+            }
+
+            if (Now - _lastActivityAt < _options.IdleRoomTimeout)
+            {
+                return false;
+            }
+
+            LogRoomIdle(Code);
+            _game.Cancel();
+            await NotifyCancelledAsync(GameCancelReason.Idle);
+            return true;
+        }, isActivity: false);
 
     public async ValueTask DisposeAsync()
     {
@@ -487,12 +516,19 @@ public sealed partial class GameRoom : IAsyncDisposable
     private static string CreatePlayerToken() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
         .TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
-    private Task<T> EnqueueAsync<T>(Func<Task<T>> command)
+    /// <param name="command">The work, run on the room's loop.</param>
+    /// <param name="isActivity">Whether the command keeps the room alive; housekeeping checks do not.</param>
+    private Task<T> EnqueueAsync<T>(Func<Task<T>> command, bool isActivity = true)
     {
         var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         var accepted = _inbox.Writer.TryWrite(async () =>
         {
+            if (isActivity)
+            {
+                _lastActivityAt = Now;
+            }
+
             try
             {
                 completion.SetResult(await command());
@@ -501,6 +537,11 @@ public sealed partial class GameRoom : IAsyncDisposable
             {
                 LogCommandFailed(ex, Code);
                 completion.SetException(ex);
+            }
+
+            if (_game.IsOver)
+            {
+                _endedAt ??= Now;
             }
         });
 
@@ -552,4 +593,7 @@ public sealed partial class GameRoom : IAsyncDisposable
 
     [LoggerMessage(Level = LogLevel.Information, Message = "The host of game room {RoomCode} did not return; the game is cancelled")]
     private partial void LogHostDidNotReturn(RoomCode roomCode);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Game room {RoomCode} was idle for too long; the game is cancelled")]
+    private partial void LogRoomIdle(RoomCode roomCode);
 }
