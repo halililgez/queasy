@@ -33,6 +33,7 @@ export default {
     host: 'Quiz mi sunacaksın? Giriş yap',
   },
   player: {
+    title: 'Oyunda',
     youAre: 'Sen {name}',
     waitingToStart: 'İçeridesin. Büyük ekranı izle, oyun birazdan başlıyor.',
     question: 'Soru {n} / {total}',
@@ -75,6 +76,7 @@ export default {
       title: "Quiz'lerin",
       create: 'Yeni quiz',
       empty: 'Henüz quiz yok. İlkini yaz, sonra onunla bir oyun başlat.',
+      createFirst: "İlk quiz'ini yaz",
       edit: 'Düzenle',
       start: 'Oyunu başlat',
       starting: 'Oda açılıyor…',
@@ -103,6 +105,7 @@ export default {
       fixErrors: 'Bazı alanların düzeltilmesi gerekiyor.',
     },
     game: {
+      title: 'Oyun sahnesi',
       joinAt: '{host} adresinden katıl',
       roomCode: 'Oda kodu',
       waiting: 'Oyuncuların katılması bekleniyor…',
@@ -125,6 +128,7 @@ export default {
     history: {
       title: 'Geçmiş oyunlar',
       empty: 'Biten oyunlar burada görünecek.',
+      toQuizzes: "Quiz'lerinden bir oyun başlat",
       players: '@:common.players',
       winner: 'Kazanan',
     },
@@ -133,6 +137,7 @@ export default {
     title: 'Oyun bitti',
     HostCancelled: 'Sunucu oyunu bitirdi.',
     HostLeft: 'Sunucu ayrıldığı için oyun bitirildi.',
+    Idle: 'Uzun süre bir şey olmadığı için oyun kapatıldı.',
   },
   errors: {
     unknown: 'Bir şeyler ters gitti. Tekrar dene.',

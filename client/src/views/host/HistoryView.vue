@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
 import { errorCodeOf } from '@/api/errors'
 import { gamesApi } from '@/api/quizzes'
@@ -13,22 +14,38 @@ const errorText = useErrorText()
 const games = ref<GameHistoryEntry[] | null>(null)
 const error = ref<string | null>(null)
 
-onMounted(async () => {
+async function load() {
+  error.value = null
   try {
     games.value = await gamesApi.history()
   } catch (cause) {
     error.value = errorCodeOf(cause)
   }
-})
+}
+
+onMounted(load)
 </script>
 
 <template>
   <section class="flex flex-col gap-8">
     <h1 class="text-4xl font-extrabold">{{ t('host.history.title') }}</h1>
 
-    <p v-if="error" role="alert" class="rounded-xl bg-opt-a/15 px-4 py-3">{{ errorText(error) }}</p>
+    <p v-if="error" role="alert" class="flex items-center gap-4 rounded-xl bg-opt-a/15 px-4 py-3">
+      {{ errorText(error) }}
+      <button type="button" class="font-bold underline" @click="load">
+        {{ t('common.retry') }}
+      </button>
+    </p>
     <p v-else-if="!games" class="text-ink/60">{{ t('common.loading') }}</p>
-    <p v-else-if="games.length === 0" class="text-lg text-ink/70">{{ t('host.history.empty') }}</p>
+    <div v-else-if="games.length === 0" class="flex flex-col items-start gap-5">
+      <p class="text-lg text-ink/70">{{ t('host.history.empty') }}</p>
+      <RouterLink
+        :to="{ name: 'quizzes' }"
+        class="rounded-xl border-2 border-ink/15 px-5 py-3 font-bold hover:border-ink"
+      >
+        {{ t('host.history.toQuizzes') }}
+      </RouterLink>
+    </div>
 
     <ul v-else class="flex flex-col divide-y divide-ink/10 border-y border-ink/10">
       <li

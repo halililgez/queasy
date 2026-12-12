@@ -31,6 +31,7 @@ export default {
     host: 'Hosting a quiz? Sign in',
   },
   player: {
+    title: 'Playing',
     youAre: 'You are {name}',
     waitingToStart: "You're in. Watch the big screen, the game starts soon.",
     question: 'Question {n} of {total}',
@@ -73,6 +74,7 @@ export default {
       title: 'Your quizzes',
       create: 'New quiz',
       empty: 'No quizzes yet. Write your first one, then start a game from it.',
+      createFirst: 'Write your first quiz',
       edit: 'Edit',
       start: 'Start game',
       starting: 'Opening room…',
@@ -101,6 +103,7 @@ export default {
       fixErrors: 'Some fields need attention.',
     },
     game: {
+      title: 'Game stage',
       joinAt: 'Join at {host}',
       roomCode: 'Room code',
       waiting: 'Waiting for players to join…',
@@ -123,6 +126,7 @@ export default {
     history: {
       title: 'Past games',
       empty: 'Finished games will show up here.',
+      toQuizzes: 'Start a game from your quizzes',
       players: '@:common.players',
       winner: 'Winner',
     },
@@ -131,6 +135,7 @@ export default {
     title: 'Game over',
     HostCancelled: 'The host ended the game.',
     HostLeft: 'The host left, so the game was ended.',
+    Idle: 'Nothing happened for a long time, so the game was closed.',
   },
   errors: {
     unknown: 'Something went wrong. Try again.',

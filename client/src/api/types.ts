@@ -1,7 +1,7 @@
 // Mirrors the server's contracts (Queasy.Application). Dates arrive as ISO strings.
 
 export type GamePhase = 'Lobby' | 'Question' | 'Reveal' | 'Leaderboard' | 'Finished' | 'Cancelled'
-export type GameCancelReason = 'HostCancelled' | 'HostLeft'
+export type GameCancelReason = 'HostCancelled' | 'HostLeft' | 'Idle'
 
 export interface QuestionInput {
   text: string

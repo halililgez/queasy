@@ -48,6 +48,9 @@ public enum GameCancelReason
 {
     HostCancelled,
     HostLeft,
+
+    /// <summary>Nothing happened in the game for too long, so the server closed it.</summary>
+    Idle,
 }
 
 public sealed record GameCreated(string RoomCode);
