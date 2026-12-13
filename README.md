@@ -12,8 +12,7 @@ less the feature list than how it is built: a server that owns the clock, game r
 a framework-free domain that is tested on its own, one command loop per room instead of
 locks, and end-to-end tests that drive real SignalR clients.
 
-<!-- Demo: record a game (host screen + a phone) and save it as docs/demo.gif -->
-<!-- ![A game of Queasy: the host's stage on the left, a player's phone on the right](docs/demo.gif) -->
+![A game of Queasy: the host's stage on the left, a player's phone on the right](docs/demo.gif)
 
 ## Features
 
